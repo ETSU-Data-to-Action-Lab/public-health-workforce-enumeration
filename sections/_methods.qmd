@@ -1,0 +1,56 @@
+## Data & methods
+
+### Data and methods
+
+[Source, definitions, coverage and downloadable tables]{.sub}
+
+:::: {.panel-grid}
+
+::: {.wf-panel}
+#### Source report
+
+Leider et al. (2024). *An Enumeration of the Public Health Workforce in 2024*. Consortium for Workforce Research in Public Health.
+
+[Read the original PDF](https://cworph.umn.edu/sites/cworph.umn.edu/files/2024-08/enumeration-2024.pdf).
+
+This independently developed research companion displays published aggregate estimates. It is not affiliated with the report authors or data providers.
+:::
+
+::: {.wf-panel}
+#### Download data
+
+CSV files preserve unavailable estimates as blank cells.
+
+```{r}
+downloads(paste0("data/", c("national", "completeness", "regions", "occupations"), ".csv"),
+          c("National", "Data completeness", "Regional", "Occupational"))
+```
+
+[National: p. 21 and Table 5. Completeness: Table 2. Regional: Tables 3 and 6. Occupational: Tables 7–13. See the project's data dictionary.]{.source}
+:::
+
+::::
+
+:::: {.panel-grid}
+
+::: {.wf-panel}
+#### Population and measurement
+
+**2022 headcounts:** Synthetic estimates based on ASTHO, NACCHO and other staffing information, with imputation for missing local data.
+
+**2019 occupational FTEs:** ASTHO and NACCHO Profiles. Reported totals are retained despite rounding discrepancies. Community health worker total is local only; the state estimate is unavailable.
+
+**2021 characteristics:** Weighted PH WINS survey percentages. Small local health departments are excluded from the occupational analysis.
+:::
+
+::: {.wf-panel}
+#### Limitations
+
+Published regional intervals incorporate missing-data variability and assumed reporting error. Exact state and county estimates, joint cross-tabulations and occupational uncertainty intervals are not available in the selected tables.
+
+Percentages are preserved rather than normalized; rounding and source inconsistencies may cause totals to differ from 100%. Intentions do not establish future departures. The 2019–2022 change is not an estimate of PHIG impact.
+
+Federal workforce, nursing-specific enumeration, salaries and PHIG targets are outside the initial dashboard scope.
+:::
+
+::::

@@ -1,0 +1,113 @@
+---
+title: "U.S. public health workforce"
+engine: knitr
+---
+
+```{r}
+#| include: false
+source("code/prepare_data.R", local = TRUE)
+source("code/presentation.R", local = TRUE)
+```
+
+```{r}
+#| echo: false
+# Only chart-ready aggregate tables cross the R/Observable boundary.
+ojs_define(coverage_input = completeness,
+           region_rank_input = region_ranks, region_detail_input = region_details,
+           region_ci_input = region_intervals, region_tile_input = tile_data,
+           region_scale_input = region_scale, region_profile_input = region_display,
+           occupation_input = occ_display, occupation_rank_input = occupation_ranks,
+           distribution_input = distributions, retention_rank_input = retention_ranks,
+           overall_leave = all_occ$leave, overall_retire = all_occ$retire,
+           overall_degree = pct(all_occ$ph_degree))
+```
+
+```{ojs}
+//| output: false
+// Browser code only selects prepared data and renders interactive charts.
+coverage = transpose(coverage_input)
+regionRanks = transpose(region_rank_input)
+regionDetails = transpose(region_detail_input)
+regionCI = transpose(region_ci_input)
+regionTiles = transpose(region_tile_input)
+regionScale = transpose(region_scale_input)
+regionProfiles = transpose(region_profile_input)
+occupations = transpose(occupation_input)
+occupationRanks = transpose(occupation_rank_input)
+distributions = transpose(distribution_input)
+retentionRanks = transpose(retention_rank_input)
+blue = "#244d91"
+gold = "#966c25"
+muted = "#9aafc6"
+number = x => x.toLocaleString("en-US", {maximumFractionDigits: 1})
+valid = d => typeof d.estimate === "number" && Number.isFinite(d.estimate)
+measureOptions = rows => new Map(rows.map(d => [d.measure_label, d.measure]))
+// Fixed logical SVG widths prevent hidden tabs from creating giant charts.
+// CSS scales them to their own panel, not to the full browser viewport.
+rankChart = (rows, selectedId, percent = false, labelWidth = 225) => {
+  const present = rows.filter(valid);
+  const limit = percent ? Math.max(10, Math.ceil(Math.max(...present.map(d => d.estimate), 0) / 10) * 10) : Math.max(1, ...present.map(d => d.estimate));
+  return Plot.plot({width: 680, height: Math.max(140, rows.length * 25 + 25),
+    marginLeft: labelWidth, marginRight: 65, marginTop: 10, marginBottom: 8,
+    x: {axis: null, domain: [0, limit]}, y: {domain: rows.map(d => d.label), label: null, tickSize: 0},
+    marks: [Plot.barX(rows, {x: limit, y: "label", fill: "#e9edf3", insetTop: 4, insetBottom: 4}),
+      Plot.barX(present, {x: "estimate", y: "label", fill: d => d.id === selectedId ? gold : blue, insetTop: 4, insetBottom: 4, title: d => `${d.label}: ${d.value_label}`}),
+      Plot.text(rows, {x: limit, y: "label", text: "value_label", dx: 8, textAnchor: "start", fontSize: 12})]});
+}
+profileChart = (id, group) => {
+  const rows = distributions.filter(d => d.id === id && d.group === group);
+  return Plot.plot({width: 680, height: Math.max(165, rows.length * 32 + 40),
+    marginLeft: group === "race" ? 230 : 150, marginRight: 48, marginBottom: 32,
+    x: {domain: [0, 100], ticks: 5, tickFormat: d => d + "%", grid: true, label: null},
+    y: {domain: rows.map(d => d.category), label: null, tickSize: 0},
+    marks: [Plot.barX(rows, {x: "estimate", y: "category", fill: blue, insetTop: 6, insetBottom: 6, title: d => `${d.category}: ${d.value_label}; all occupations: ${d.benchmark_label}`}),
+      Plot.dot(rows, {x: "benchmark", y: "category", fill: gold, stroke: "white", strokeWidth: 1.5, r: 5, title: d => `All occupations: ${d.benchmark_label}`}),
+      Plot.text(rows.filter(valid), {
+        x: d => Math.max(d.estimate, d.benchmark ?? 0),
+        y: "category",
+        text: "value_label",
+        dx: 12,
+        textAnchor: "start",
+        fontSize: 11,
+        fill: blue
+      })]});
+}
+// A small display helper for reactive values; panel placement is in Quarto.
+valueCard = (label, value, detail) => html`<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-number">${value}</div><div class="kpi-detail">${detail}</div></div>`
+```
+
+::::::: {.workforce}
+
+::: {.hero}
+
+::: {.eyebrow}
+Research companion · Enumeration
+:::
+
+# U.S. public health workforce {.unlisted}
+
+Explore the size, distribution, composition and sustainability of the governmental public health workforce.
+
+:::
+
+:::::: {.panel-tabset}
+
+{{< include sections/_overview.qmd >}}
+
+{{< include sections/_trends.qmd >}}
+
+{{< include sections/_geography.qmd >}}
+
+{{< include sections/_occupations.qmd >}}
+
+{{< include sections/_retention.qmd >}}
+
+{{< include sections/_methods.qmd >}}
+
+::::::
+
+::: {.foot}
+Independent visualization of published aggregate estimates · [Leider et al. (2024), original report](https://cworph.umn.edu/sites/cworph.umn.edu/files/2024-08/enumeration-2024.pdf)
+:::
+
+:::::::

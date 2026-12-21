@@ -1,0 +1,80 @@
+## Trends
+
+### Workforce trends
+
+[Published estimates across reference years · repeated cross-sectional data]{.sub}
+
+```{r}
+kpis(c(paste("Employees ·", previous$year), paste("Employees ·", current$year),
+       paste("Change ·", change_period), "Relative change"),
+     c(paste0("≈", fmt(previous$estimate)), paste0("≈", fmt(current$estimate)),
+       paste0("≈", signed(absolute_change)), if (is.na(relative_change)) "N/A" else paste0("≈", signed(relative_change, 1, "%"))),
+     c("Previous available workforce estimate", "Latest available workforce estimate", "Employees",
+       "Calculated from published rounded estimates"))
+```
+
+::: {.controls}
+```{r}
+downloads(c("data/national.csv", "data/completeness.csv"), c("Download national CSV", "Download completeness CSV"))
+```
+:::
+
+:::: {.panel-grid}
+
+::: {.wf-panel}
+#### State and local workforce over time
+
+[Estimated employee headcount · observed reference years]{.sub}
+
+```{r}
+workforce_trend()
+```
+
+```{r}
+knitr::kable(data.frame(`Reference year` = workforce$year,
+                       Employees = fmt(workforce$estimate),
+                       `95% CI` = ifelse(is.na(workforce$lo), "Not reported", paste0(fmt(workforce$lo), "–", fmt(workforce$hi))),
+                       check.names = FALSE), format = "html", escape = TRUE)
+```
+
+[Source: Report p. 21. Historical estimates are rounded; the 2019 confidence interval is not published.]{.source}
+:::
+
+::: {.wf-panel}
+#### NACCHO source-data completeness
+
+[Percentage of agencies with available data]{.sub}
+
+```{ojs}
+viewof coverageMeasure = Inputs.select(["All measures", ...new Set(coverage.map(d => d.measure))], {label: "Show series", value: "All measures"})
+```
+
+```{ojs}
+//| output: false
+coverageRows = coverage.filter(d => coverageMeasure === "All measures" || d.measure === coverageMeasure)
+```
+
+```{ojs}
+Plot.plot({width: 680, height: 320, marginLeft: 55, marginRight: 20, marginBottom: 40,
+  x: {label: null, ticks: [...new Set(coverageRows.map(d => d.year))].sort(), tickFormat: d => String(d)},
+  y: {label: null, domain: [0, 105], ticks: [0,20,40,60,80,100], grid: true, tickFormat: d => d + "%"},
+  color: {domain: ["Employee counts", "FTE counts", "Population denominators"], range: [blue, gold, "#4e7784"], legend: true},
+  marks: [Plot.line(coverageRows.filter(d => d.measure === "Employee counts"), {x: "year", y: "estimate", stroke: "measure", strokeWidth: 2}),
+    Plot.line(coverageRows.filter(d => d.measure === "FTE counts"), {x: "year", y: "estimate", stroke: "measure", strokeDasharray: "5,3", strokeWidth: 2}),
+    Plot.line(coverageRows.filter(d => d.measure === "Population denominators"), {x: "year", y: "estimate", stroke: "measure", strokeDasharray: "2,3", strokeWidth: 2}),
+    Plot.dot(coverageRows, {x: "year", y: "estimate", fill: "measure", stroke: "white", r: 4.5, title: d => `${d.measure}, ${d.year}: ${d.value_label}`})]})
+```
+
+```{r}
+knitr::kable(data.frame(Measure = completeness$measure, Year = completeness$year,
+                       Available = completeness$value_label), format = "html", escape = TRUE)
+```
+
+[Source: Table 2, p. 18. Missing years are not interpolated as observations.]{.source}
+:::
+
+::::
+
+::: {.note}
+Historical comparisons depend on comparable source populations, definitions and estimation methods. Data completeness is not a workforce outcome.
+:::

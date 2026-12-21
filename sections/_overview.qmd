@@ -1,0 +1,84 @@
+## Overview
+
+### National overview
+
+[State and local governmental public health workforce]{.sub}
+
+```{r}
+kpis(c(paste("Employees ·", current$year), paste("Local employees ·", local$year),
+       paste("Local FTEs ·", local_fte$year), paste("Change ·", change_period)),
+     c(paste0("≈", fmt(current$estimate)), fmt(local$estimate), fmt(local_fte$estimate),
+       if (is.na(relative_change)) "N/A" else paste0("≈", signed(relative_change, 1, "%"))),
+     c(ci_text(current$lo, current$hi), ci_text(local$lo, local$hi), ci_text(local_fte$lo, local_fte$hi),
+       paste(fmt(previous$estimate), "→", fmt(current$estimate), "employees")))
+```
+
+:::: {.panel-grid}
+
+::: {.wf-panel}
+#### Where the workforce is employed
+
+[Share of approximately `r fmt(current$estimate)` employees · `r current$year`]{.sub}
+
+```{r}
+#| fig-height: 0.65
+if (!is.na(local_share)) setting_chart() else cat("No same-year local estimate is available.")
+```
+
+`r if (is.na(local_share)) "The national and local counts refer to different years; a share is not calculated." else paste0("Local employees account for approximately ", round(local_share), "% of state and local public health employees.")`
+
+::: {.note}
+Headcount and FTE are different measures. The local FTE-to-headcount ratio is not the percentage of workers who are full-time.
+:::
+
+[Source: Report p. 21; Table 5.]{.source}
+:::
+
+::: {.wf-panel}
+#### Workforce size across reference years
+
+[Estimated employees · latest two available estimates]{.sub}
+
+```{r}
+#| fig-height: 1.15
+bar_chart(recent_jobs)
+```
+
+[Source: Report p. 21. See Trends for the full series and published confidence intervals.]{.source}
+:::
+
+::::
+
+:::: {.panel-grid}
+
+::: {.wf-panel}
+#### Largest occupational groups
+
+[`r fte_year` FTEs · eight largest published totals]{.sub}
+
+```{r}
+#| fig-height: 3.3
+bar_chart(top_jobs)
+```
+
+[Source: Table 7. Published FTEs are distinct from employee headcounts.]{.source}
+:::
+
+::: {.wf-panel}
+#### Workforce profile
+
+[`r survey_year` PH WINS · all occupations]{.sub}
+
+```{r}
+#| fig-height: 2.65
+bar_chart(workforce_profile, percent = TRUE)
+```
+
+[Source: Tables 9–13. PH WINS excludes small local health departments.]{.source}
+:::
+
+::::
+
+::: {.note}
+Reference years differ by measure. The 2024 report is a historical baseline, not a current census.
+:::

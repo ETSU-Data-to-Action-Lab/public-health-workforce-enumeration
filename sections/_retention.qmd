@@ -1,0 +1,79 @@
+## Retention
+
+### Retention and workforce sustainability
+
+[`r survey_year` PH WINS · intentions, age and professional tenure]{.sub}
+
+```{r}
+kpis(c("Intend to leave within 1 year", "Intend to retire within 5 years", "0–5 years in practice", "Age 61+"),
+     pct(c(all_occ$leave, all_occ$retire, all_occ$tenure5, all_occ$age61)),
+     c("Excluding retirement", rep("All occupations", 3)))
+```
+
+::: {.controls}
+```{ojs}
+viewof retentionMeasure = Inputs.select(measureOptions(retentionRanks), {label: "Ranking measure", value: "leave"})
+```
+
+```{r}
+downloads("data/occupations.csv", "Download occupation CSV")
+```
+:::
+
+```{ojs}
+//| output: false
+activeRetention = retentionRanks.filter(d => d.measure === retentionMeasure)
+```
+
+:::: {.panel-grid}
+
+::: {.wf-panel}
+#### Occupational ranking
+
+```{ojs}
+html`<p class="sub">${activeRetention[0].measure_label} · all-occupation reference: ${activeRetention[0].benchmark_label}</p>`
+```
+
+```{ojs}
+rankChart(activeRetention, 7, true)
+```
+
+[Source: Tables 9, 12 and 13.]{.source}
+:::
+
+::: {.wf-panel}
+#### Two dimensions of potential turnover
+
+[Each point is an occupation · dashed lines show overall estimates]{.sub}
+
+```{ojs}
+Plot.plot({width: 680, height: 375, marginLeft: 65, marginBottom: 53, marginTop: 15, marginRight: 20,
+  x: {label: "Intend to leave within 1 year (excluding retirement)", domain: [0, Math.max(40, ...occupations.map(d => d.leave))], grid: true, tickFormat: d => d + "%"},
+  y: {label: "Intend to retire within 5 years", domain: [0, Math.max(32, ...occupations.map(d => d.retire))], grid: true, tickFormat: d => d + "%"},
+  marks: [Plot.ruleX([overall_leave], {stroke: "#8393aa", strokeDasharray: "4,4"}),
+    Plot.ruleY([overall_retire], {stroke: "#8393aa", strokeDasharray: "4,4"}),
+    Plot.dot(occupations, {x: "leave", y: "retire", r: 6, fill: d => d.id === 7 ? gold : blue, fillOpacity: .9, title: d => `${d.occupation}: leave ${d.leave_label}; retire ${d.retire_label}`})]})
+```
+
+[Source: Table 13. Gold denotes epidemiologists and statisticians.]{.source}
+:::
+
+::::
+
+::: {.wf-panel}
+#### Workforce sustainability indicators
+
+[All percentages are separate marginal estimates.]{.sub}
+
+::: {.table-wrap}
+```{r}
+knitr::kable(retention_table, format = "html", escape = TRUE)
+```
+:::
+
+[Source: Tables 9, 12 and 13.]{.source}
+:::
+
+::: {.note}
+Intentions are not observed turnover. The two intention measures have different time horizons and should not be added.
+:::

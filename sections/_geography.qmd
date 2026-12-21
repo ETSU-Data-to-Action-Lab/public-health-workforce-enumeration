@@ -1,0 +1,113 @@
+## Geography
+
+### Geographic distribution
+
+[Ten HHS regions · `r region_year`]{.sub}
+
+::: {.controls}
+```{ojs}
+viewof regionMeasure = Inputs.select(measureOptions(regionRanks), {label: "Measure", value: "density"})
+```
+
+```{ojs}
+viewof selectedRegion = Inputs.select(regionProfiles.map(d => d.id), {label: "Selected region", format: d => `Region ${d}`, value: 4})
+```
+
+```{r}
+downloads("data/regions.csv", "Download regional CSV")
+```
+:::
+
+```{ojs}
+//| output: false
+activeRegionRows = regionRanks.filter(d => d.measure === regionMeasure)
+activeTiles = regionTiles.filter(d => d.measure === regionMeasure)
+activeRegionScale = regionScale.find(d => d.measure === regionMeasure)
+regionProfile = regionProfiles.find(d => d.id === selectedRegion)
+ciMeasure = ["total", "local", "fte"].includes(regionMeasure) ? regionMeasure : "total"
+activeCI = regionCI.filter(d => d.measure === ciMeasure)
+```
+
+:::: {.panel-grid}
+
+::: {.wf-panel}
+#### Regional distribution
+
+```{ojs}
+html`<p class="sub">${activeRegionRows[0].measure_label}</p>`
+```
+
+```{ojs}
+Plot.plot({width: 680, height: 375, margin: 8,
+  x: {type: "band", domain: Array.from({length: 12}, (_,i) => i+1), axis: null, padding: 0.09},
+  y: {type: "band", domain: Array.from({length: 8}, (_,i) => i+1), axis: null, padding: 0.09},
+  color: {type: "identity"},
+  marks: [Plot.cell(activeTiles, {x: "col", y: "row", fill: "tile_color", stroke: d => d.id === selectedRegion ? gold : "white", strokeWidth: d => d.id === selectedRegion ? 2.8 : 1, title: d => `${d.state} · ${d.label}: ${d.value_label} (regional estimate)`}),
+    Plot.text(activeTiles, {x: "col", y: "row", text: "state", fill: "text_color", fontWeight: 650, fontSize: 12})]})
+```
+
+::: {.map-legend}
+:::
+
+```{ojs}
+html`<div class="legend-range"><span>${activeRegionScale.min_label}</span><span>${activeRegionScale.max_label}</span></div>`
+```
+
+[Schematic state tile map. Each tile shows the estimate for its entire HHS region, not an individual state estimate. Use the region selector to highlight a region. Territories are not drawn. Source: Tables 3 and 6.]{.source}
+:::
+
+::: {.wf-panel}
+#### Regional ranking
+
+```{ojs}
+html`<p class="sub">${activeRegionRows[0].measure_label}</p>`
+```
+
+```{ojs}
+rankChart(activeRegionRows, selectedRegion, false, 85)
+```
+
+[Source: Tables 3 and 6.]{.source}
+:::
+
+::::
+
+:::: {.panel-grid}
+
+::: {.wf-panel}
+#### Selected region profile
+
+```{ojs}
+html`<p class="sub"><strong>${regionProfile.label}</strong> · ${regionProfile.states}</p>`
+```
+
+```{ojs}
+Inputs.table(regionDetails.filter(d => d.id === selectedRegion), {select: false, columns: ["measure_label", "value_label", "interval"], header: {measure_label: "Measure", value_label: "Estimate", interval: "Uncertainty"}, width: "100%"})
+```
+
+[Source: Tables 3 and 6. No per-capita confidence intervals are published.]{.source}
+:::
+
+::: {.wf-panel}
+#### Uncertainty in workforce estimates
+
+```{ojs}
+html`<p class="sub">${activeCI[0].measure_label} · 95% confidence intervals</p>`
+```
+
+```{ojs}
+Plot.plot({width: 680, height: 310, marginLeft: 85, marginRight: 20, marginBottom: 35,
+  x: {label: null, grid: true, domain: [0, Math.max(...activeCI.map(d => d.hi)) * 1.06], ticks: 5, tickFormat: number},
+  y: {domain: activeCI.map(d => d.label), label: null, tickSize: 0},
+  marks: [Plot.ruleY(activeCI, {x1: "lo", x2: "hi", y: "label", stroke: d => d.id === selectedRegion ? gold : blue, strokeWidth: 2}),
+    Plot.dot(activeCI, {x: "estimate", y: "label", fill: d => d.id === selectedRegion ? gold : blue, r: 4, title: d => `${d.label}: ${d.value_label}; ${d.interval_label}`})]})
+```
+
+[Source: Tables 3 and 6. When a density measure is selected, state and local headcount intervals are shown.]{.source}
+:::
+
+::::
+
+::: {.note}
+Intervals incorporate missing-data variability and an assumed reporting-error margin of 20%. Regional estimates are not interchangeable with individual state data.
+:::

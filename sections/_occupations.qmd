@@ -1,0 +1,121 @@
+## Occupations
+
+### Occupational explorer
+
+[`r nrow(occ)` occupational groups · `r fte_year` FTEs and `r survey_year` survey percentages]{.sub}
+
+::: {.controls}
+```{ojs}
+viewof occupationId = Inputs.select(occupations.map(d => d.id), {label: "Occupation", format: id => occupations.find(d => d.id === id).occupation, value: 7})
+```
+
+```{ojs}
+viewof occupationMeasure = Inputs.select(measureOptions(occupationRanks), {label: "Ranking measure", value: "total_fte"})
+```
+
+```{r}
+downloads("data/occupations.csv", "Download occupation CSV")
+```
+:::
+
+```{ojs}
+//| output: false
+selectedOccupation = occupations.find(d => d.id === occupationId)
+activeOccupationRanks = occupationRanks.filter(d => d.measure === occupationMeasure)
+```
+
+```{ojs}
+html`<div class="kpis">${valueCard("Published total FTEs", selectedOccupation.total_label, selectedOccupation.total_note)}${valueCard("Local FTEs", selectedOccupation.local_label, "Table 7")}${valueCard("State FTEs", selectedOccupation.state_label, "Table 7")}${valueCard("Formal public health degree", selectedOccupation.degree_label, `All occupations: ${overall_degree}`)}</div>`
+```
+
+[Profile charts: blue bars = selected occupation; gold dots = published all-occupation benchmark. Hover for values.]{.sub}
+
+:::: {.panel-grid}
+
+::: {.wf-panel}
+#### Occupation ranking
+
+```{ojs}
+html`<p class="sub">${activeOccupationRanks[0].measure_label}</p>`
+```
+
+```{ojs}
+rankChart(activeOccupationRanks, occupationId, !["total_fte", "local_fte", "state_fte"].includes(occupationMeasure))
+```
+
+[Source: Tables 7, 9–12. N/A indicates an unavailable estimate, not zero.]{.source}
+:::
+
+::: {.wf-panel}
+#### Age distribution
+
+[Share within occupation · `r survey_year`]{.sub}
+
+```{ojs}
+profileChart(occupationId, "age")
+```
+
+[Source: Table 9.]{.source}
+:::
+
+::::
+
+:::: {.panel-grid}
+
+::: {.wf-panel}
+#### Race and ethnicity
+
+[Share within occupation · `r survey_year`]{.sub}
+
+```{ojs}
+profileChart(occupationId, "race")
+```
+
+[Source: Table 8. Categories follow the report.]{.source}
+:::
+
+::: {.wf-panel}
+#### Educational attainment
+
+[Highest degree · `r survey_year`]{.sub}
+
+```{ojs}
+profileChart(occupationId, "education")
+```
+
+[Source: Table 11. A formal public health degree is a separate measure.]{.source}
+:::
+
+::::
+
+:::: {.panel-grid}
+
+::: {.wf-panel}
+#### Gender identity
+
+[Share within occupation · `r survey_year`]{.sub}
+
+```{ojs}
+profileChart(occupationId, "gender")
+```
+
+[Source: Table 10.]{.source}
+:::
+
+::: {.wf-panel}
+#### Public health tenure
+
+[Years in public health practice · `r survey_year`]{.sub}
+
+```{ojs}
+profileChart(occupationId, "tenure")
+```
+
+[Source: Table 12.]{.source}
+:::
+
+::::
+
+::: {.note}
+PH WINS distributions are weighted survey percentages, not counts. They cannot be applied to `r fte_year` FTEs to estimate subgroup headcounts.
+:::

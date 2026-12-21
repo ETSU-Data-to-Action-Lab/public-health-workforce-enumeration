@@ -1,0 +1,11 @@
+/_site/
+/.quarto/
+.Rproj.user/
+.Rhistory
+.RData
+**/*.quarto_ipynb
+
+/renv/library/
+/renv/staging/
+.demo-update-backup/
+.DS_Store
