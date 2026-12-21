@@ -1,5 +1,5 @@
 ---
-title: "U.S. public health workforce"
+title: "U.S. Public Health Workforce"
 engine: knitr
 ---
 
@@ -84,7 +84,7 @@ valueCard = (label, value, detail) => html`<div class="kpi"><div class="kpi-labe
 Research companion · Enumeration
 :::
 
-# U.S. public health workforce {.unlisted}
+# U.S. Public Health Workforce {.unlisted}
 
 Explore the size, distribution, composition and sustainability of the governmental public health workforce.
 

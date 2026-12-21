@@ -2,7 +2,7 @@ project:
   type: default
   render:
     - index.qmd
-  output-dir: docs
+  output-dir: _site
 format:
   html:
     theme: cosmo
